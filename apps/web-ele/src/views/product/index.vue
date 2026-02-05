@@ -1,7 +1,7 @@
-<template>
+<!-- <template>
   <div class="space-y-6 p-6">
     <!-- 页面标题和操作栏 -->
-    <div class="flex items-center justify-between">
+    <!-- <div class="flex items-center justify-between">
       <h1 class="text-3xl font-bold text-gray-800 dark:text-white">产品管理</h1>
       <button
         class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center space-x-2 shadow-md hover:shadow-lg"
@@ -9,9 +9,9 @@
         <span class="text-xl">➕</span>
         <span>新增产品</span>
       </button>
-    </div>
+    </div> -->
 
-    <!-- 统计卡片 -->
+    <!-- 统计卡片
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
       <div
         v-for="stat in stats"
@@ -37,9 +37,9 @@
           <div class="text-5xl opacity-80">{{ stat.icon }}</div>
         </div>
       </div>
-    </div>
+    </div> -->
 
-    <!-- 搜索和筛选卡片 -->
+    <!-- 搜索和筛选卡片
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <input
@@ -70,9 +70,9 @@
           搜索
         </button>
       </div>
-    </div>
+    </div> -->
 
-    <!-- 产品列表卡片 -->
+    <!-- 产品列表卡片
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden border border-gray-200 dark:border-gray-700">
       <div class="overflow-x-auto">
         <table class="w-full">
@@ -120,8 +120,8 @@
                     </p>
                   </div>
                 </div>
-              </td>
-              <td class="py-4 px-6">
+              </td> -->
+              <!-- <td class="py-4 px-6">
                 <span
                   class="px-4 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-100 to-blue-200 text-blue-800 dark:from-blue-900 dark:to-blue-800 dark:text-blue-200 shadow-sm"
                 >
@@ -178,9 +178,9 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </div> -->
 
-      <!-- 分页 -->
+      <!-- 分页
       <div
         class="flex items-center justify-between px-6 py-5 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900"
       >
@@ -213,8 +213,8 @@
       </div>
     </div>
   </div>
-</template>
-
+</template> -->
+<!-- 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 
@@ -310,5 +310,178 @@ const filteredProducts = computed(() => {
 
 <style scoped>
 /* 使用 WindiCSS/TailwindCSS 的动画和过渡效果 */
+</style> -->
+
+<template>
+  <div class="container mx-auto min-h-screen p-8 bg-white">
+    <!-- 标题和新增按钮 -->
+    <div class="flex justify-between items-center mb-8">
+      <h1 class="text-4xl font-bold text-gray-900">产品管理</h1>
+      <button
+        class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-400 text-lg"
+        @click="openAddProductModal"
+      >
+        新增产品
+      </button>
+    </div>
+
+    <!-- 产品列表 -->
+    <div class="overflow-x-auto bg-white rounded-lg shadow-xl p-8">
+      <input
+        type="text"
+        v-model="searchQuery"
+        placeholder="搜索产品..."
+        class="w-full p-4 text-lg border border-gray-300 rounded-lg mb-6 text-gray-800"
+      />
+      <table class="min-w-full table-auto">
+        <thead>
+          <tr class="text-left bg-gray-100">
+            <th class="px-6 py-4 text-lg font-semibold text-gray-900">产品名称</th>
+            <th class="px-6 py-4 text-lg font-semibold text-gray-900">价格</th>
+            <th class="px-6 py-4 text-lg font-semibold text-gray-900">库存</th>
+            <th class="px-6 py-4 text-lg font-semibold text-gray-900">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(product, index) in filteredProducts" :key="product.id">
+            <td class="px-6 py-4 text-lg text-gray-800">{{ product.name }}</td>
+            <td class="px-6 py-4 text-lg text-gray-800">{{ product.price }}</td>
+            <td class="px-6 py-4 text-lg text-gray-800">{{ product.stock }}</td>
+            <td class="px-6 py-4">
+              <button
+                class="px-6 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-400 text-lg"
+                @click="openEditProductModal(product)"
+              >
+                编辑
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 新增/编辑产品 Modal -->
+    <div
+      v-if="isModalOpen"
+      class="fixed inset-0 bg-gray-500 bg-opacity-50 flex justify-center items-center"
+    >
+      <div class="bg-white rounded-lg p-6 w-96">
+        <h2 class="text-2xl font-bold mb-4 text-gray-900">{{ isEditing ? '编辑产品' : '新增产品' }}</h2>
+        <form @submit.prevent="handleSubmit">
+          <div class="mb-4">
+            <label for="product-name" class="block text-lg text-gray-700">产品名称</label>
+            <input
+              type="text"
+              id="product-name"
+              v-model="productForm.name"
+              required
+              class="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg mt-2 text-gray-800"
+            />
+          </div>
+
+          <div class="mb-4">
+            <label for="product-price" class="block text-lg text-gray-700">价格</label>
+            <input
+              type="number"
+              id="product-price"
+              v-model="productForm.price"
+              required
+              class="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg mt-2 text-gray-800"
+            />
+          </div>
+
+          <div class="mb-4">
+            <label for="product-stock" class="block text-lg text-gray-700">库存</label>
+            <input
+              type="number"
+              id="product-stock"
+              v-model="productForm.stock"
+              required
+              class="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg mt-2 text-gray-800"
+            />
+          </div>
+
+          <div class="flex justify-between">
+            <button
+              type="button"
+              class="px-4 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-400 text-lg"
+              @click="closeModal"
+            >
+              取消
+            </button>
+            <button
+              type="submit"
+              class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-400 text-lg"
+            >
+              {{ isEditing ? '保存' : '添加' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue';
+
+// 模拟数据
+const products = ref([
+  { id: 1, name: '产品1', price: 99, stock: 200 },
+  { id: 2, name: '产品2', price: 199, stock: 50 },
+  { id: 3, name: '产品3', price: 299, stock: 300 },
+]);
+
+const isModalOpen = ref(false);
+const isEditing = ref(false);
+const productForm = ref({ id: null, name: '', price: '', stock: '' });
+const searchQuery = ref('');
+
+const openAddProductModal = () => {
+  isEditing.value = false;
+  productForm.value = { id: null, name: '', price: '', stock: '' };
+  isModalOpen.value = true;
+};
+
+const openEditProductModal = (product) => {
+  isEditing.value = true;
+  productForm.value = { ...product };
+  isModalOpen.value = true;
+};
+
+const closeModal = () => {
+  isModalOpen.value = false;
+};
+
+const handleSubmit = () => {
+  if (isEditing.value) {
+    const index = products.value.findIndex((p) => p.id === productForm.value.id);
+    if (index !== -1) {
+      products.value[index] = { ...productForm.value };
+    }
+  } else {
+    productForm.value.id = Date.now();
+    products.value.push({ ...productForm.value });
+  }
+  closeModal();
+};
+
+// 过滤产品列表
+const filteredProducts = computed(() => {
+  return products.value.filter((product) =>
+    product.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+  );
+});
+</script>
+
+<style scoped>
+.container {
+  max-width: 2000px;
+}
+
+.bg-white {
+  background-color: white;
+}
 </style>
+
 
